@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicle — Modern Editorial & Essays</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f4f7f6',
+                            100: '#e3eae7',
+                            500: '#1a362b',
+                            800: '#11221b',
+                            900: '#09130f',
+                            accent: '#2563eb',
+                            gold: '#d97706'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Newsreader', 'Georgia', 'Cambria', 'serif'],
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts for Serif & Sans-serif Elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .font-serif-editorial {
+            font-family: 'Newsreader', Georgia, serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        /* Line clamp utilities */
+        .clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-100 min-h-screen flex flex-col antialiased">
+
+    <!-- Top Announcement / Trending Ticker Bar -->
+    <div class="bg-zinc-900 dark:bg-zinc-900 text-zinc-300 text-xs py-2 px-4 border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 overflow-hidden">
+                <span class="bg-amber-500 text-zinc-950 font-bold px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">Trending</span>
+                <p class="truncate text-zinc-300 hover:text-white transition cursor-pointer" onclick="openArticleModal(1)">
+                    <span class="font-medium">AI & Architecture:</span> How Generative Spatial Intelligence is Redefining Urban Planning in 2026.
+                </p>
+            </div>
+            <div class="hidden md:flex items-center space-x-6 text-zinc-400">
+                <span id="current-date">Dec 1, 2026</span>
+                <a href="#newsletter" class="hover:text-amber-400 transition"><i class="fa-regular fa-envelope mr-1"></i> Edition #142</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="sticky top-0 z-40 bg-stone-50/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-8">
+                    <a href="#" class="group flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-zinc-900 dark:bg-stone-100 text-white dark:text-zinc-900 flex items-center justify-center font-serif text-2xl font-bold tracking-tighter group-hover:scale-105 transition-transform">
+                            C
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-serif-editorial text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-stone-100 leading-none">Chronicle</span>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mt-1">Editorial & Ideas</span>
+                        </div>
+                    </a>
+
+                    <!-- Search Input (Desktop) -->
+                    <div class="hidden lg:flex items-center relative w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 text-zinc-400 text-xs"></i>
+                        <input id="search-input" type="text" placeholder="Search essays, authors, topics..." 
+                            class="w-full bg-stone-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs pl-9 pr-4 py-2 rounded-full border border-transparent focus:border-zinc-400 dark:focus:border-zinc-700 focus:outline-none transition">
+                    </div>
+                </div>
+
+                <!-- Right Nav Actions -->
+                <div class="flex items-center space-x-3 sm:space-x-5">
+                    
+                    <!-- Reading List Bookmark Counter -->
+                    <button id="bookmarks-btn" class="relative p-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition" title="Saved Bookmarks">
+                        <i class="fa-regular fa-bookmark text-lg"></i>
+                        <span id="bookmark-count" class="absolute -top-1 -right-1 bg-amber-500 text-zinc-950 font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button id="theme-toggle" class="p-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition rounded-full hover:bg-stone-200 dark:hover:bg-zinc-800">
+                        <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+                    </button>
+
+                    <!-- Subscribe Button -->
+                    <button onclick="openNewsletterModal()" class="hidden sm:inline-flex items-center px-4 py-2 rounded-full bg-zinc-900 dark:bg-stone-100 text-stone-100 dark:text-zinc-900 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-white transition shadow-sm">
+                        Subscribe
+                    </button>
+
+                    <!-- User Profile Avatar (Mock Active User) -->
+                    <div class="relative group cursor-pointer pl-2 border-l border-stone-200 dark:border-zinc-800">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" 
+                            alt="User Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-stone-300 dark:ring-zinc-700">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sub-header Category Nav & Filter Bar -->
+    <nav class="border-b border-stone-200 dark:border-zinc-800 bg-stone-100/50 dark:bg-zinc-900/50 sticky top-20 z-30 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between overflow-x-auto no-scrollbar py-3 space-x-2 sm:space-x-4">
+                <div class="flex items-center space-x-1 sm:space-x-2" id="category-filters">
+                    <!-- Dynamic Category Badges inserted via JS -->
+                </div>
+                <div class="text-xs text-zinc-400 dark:text-zinc-500 hidden md:flex items-center space-x-2 whitespace-nowrap pl-4 border-l border-stone-300 dark:border-zinc-800">
+                    <span id="active-filter-label" class="font-mono">Filter: All Topics</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- FEATURED HERO BANNER (Top Story) -->
+        <section id="hero-feature" class="mb-12">
+            <!-- Rendered dynamically -->
+        </section>
+
+        <!-- GRID LAYOUT SECTION -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            
+            <!-- LEFT MAIN ESSAY FEED (8 cols) -->
+            <section class="lg:col-span-8 space-y-8">
+                <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-zinc-800">
+                    <h2 class="font-serif-editorial text-2xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center">
+                        <i class="fa-solid fa-sparkles text-amber-500 mr-2 text-lg"></i>
+                        Latest Stories
+                    </h2>
+                    <div class="flex items-center space-x-2 text-xs text-zinc-500">
+                        <span>Sort by:</span>
+                        <select id="sort-select" onchange="renderArticles()" class="bg-transparent font-medium text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer">
+                            <option value="latest" class="bg-white dark:bg-zinc-900">Latest First</option>
+                            <option value="popular" class="bg-white dark:bg-zinc-900">Most Popular</option>
+                            <option value="readingTime" class="bg-white dark:bg-zinc-900">Quick Reads</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Articles Grid Feed -->
+                <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Dynamic Cards Rendered Here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden py-16 text-center bg-stone-100 dark:bg-zinc-900/50 rounded-2xl border border-dashed border-stone-300 dark:border-zinc-800">
+                    <i class="fa-regular fa-newspaper text-4xl text-zinc-400 mb-3"></i>
+                    <h3 class="text-lg font-serif-editorial font-bold text-zinc-800 dark:text-zinc-200">No Essays Found</h3>
+                    <p class="text-xs text-zinc-500 max-w-sm mx-auto mt-1">We couldn't find any stories matching your current search or tag filters.</p>
+                    <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-zinc-900 dark:bg-stone-100 text-white dark:text-zinc-900 text-xs rounded-full font-medium">Reset All Filters</button>
+                </div>
+            </section>
+
+            <!-- RIGHT SIDEBAR (4 cols) -->
+            <aside class="lg:col-span-4 space-y-8">
+                
+                <!-- Staff Picks / Editor's Choice Widget -->
+                <div class="bg-stone-100/70 dark:bg-zinc-900/40 p-6 rounded-2xl border border-stone-200 dark:border-zinc-800/80">
+                    <h3 class="font-serif-editorial text-lg font-bold text-zinc-900 dark:text-zinc-100 mb-4 flex items-center">
+                        <i class="fa-solid fa-award text-amber-500 mr-2"></i> Staff Picks
+                    </h3>
+                    <div id="staff-picks-container" class="space-y-5">
+                        <!-- Dynamic Staff Picks -->
+                    </div>
+                </div>
+
+                <!-- Popular Tags Cloud -->
+                <div class="bg-stone-100/70 dark:bg-zinc-900/40 p-6 rounded-2xl border border-stone-200 dark:border-zinc-800/80">
+                    <h3 class="font-serif-editorial text-lg font-bold text-zinc-900 dark:text-zinc-100 mb-4 flex items-center">
+                        <i class="fa-solid fa-hashtag text-amber-500 mr-2"></i> Recommended Topics
+                    </h3>
+                    <div id="tags-cloud" class="flex flex-wrap gap-2">
+                        <!-- Tag Buttons Here -->
+                    </div>
+                </div>
+
+                <!-- Featured Authors / Contributors -->
+                <div class="bg-stone-100/70 dark:bg-zinc-900/40 p-6 rounded-2xl border border-stone-200 dark:border-zinc-800/80">
+                    <h3 class="font-serif-editorial text-lg font-bold text-zinc-900 dark:text-zinc-100 mb-4 flex items-center">
+                        <i class="fa-solid fa-pen-nib text-amber-500 mr-2"></i> Featured Writers
+                    </h3>
+                    <div id="authors-container" class="space-y-4">
+                        <!-- Writers Dynamic -->
+                    </div>
+                </div>
+
+                <!-- Inline Newsletter Box -->
+                <div id="newsletter" class="bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950 text-white p-6 rounded-2xl shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
+                    <span class="text-[10px] font-mono tracking-widest uppercase text-amber-400 font-bold">Weekly Digest</span>
+                    <h3 class="font-serif-editorial text-xl font-bold mt-1 mb-2">Refined Essays in Your Inbox.</h3>
+                    <p class="text-xs text-zinc-300 mb-4 leading-relaxed">Join 48,000+ thinkers who receive our curated long-form essays every Sunday morning.</p>
+                    <form onsubmit="handleSubscribe(event)" class="space-y-2">
+                        <input type="email" placeholder="Enter your email address" required 
+                            class="w-full bg-zinc-800/90 text-white text-xs px-3.5 py-2.5 rounded-lg border border-zinc-700 focus:outline-none focus:border-amber-400 placeholder-zinc-500">
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold py-2.5 rounded-lg transition">
+                            Get Free Access
+                        </button>
+                    </form>
+                    <p class="text-[10px] text-zinc-500 mt-2 text-center">No spam. Unsubscribe at any time.</p>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- ARTICLE READER MODAL (FULL SCREEN VIEW) -->
+    <div id="article-modal" class="fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-md flex justify-center overflow-y-auto hidden">
+        <div class="bg-white dark:bg-zinc-900 w-full max-w-4xl min-h-screen my-0 sm:my-8 sm:rounded-2xl border border-stone-200 dark:border-zinc-800 shadow-2xl relative overflow-hidden flex flex-col">
+            
+            <!-- Modal Header Actions -->
+            <div class="sticky top-0 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 px-6 py-4 flex items-center justify-between z-10">
+                <div class="flex items-center space-x-3">
+                    <span id="modal-category" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Category</span>
+                    <span id="modal-reading-time" class="text-xs text-zinc-500 font-mono">5 min read</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="modal-bookmark-btn" onclick="toggleBookmarkModalArticle()" class="p-2 text-zinc-500 hover:text-amber-500 transition">
+                        <i class="fa-regular fa-bookmark text-lg"></i>
+                    </button>
+                    <button onclick="closeArticleModal()" class="p-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="p-6 sm:p-12 space-y-8 flex-grow">
+                <!-- Title & Subtitle -->
+                <div class="space-y-4">
+                    <h1 id="modal-title" class="font-serif-editorial text-3xl sm:text-5xl font-extrabold text-zinc-900 dark:text-stone-100 leading-tight">
+                        Article Title Placeholder
+                    </h1>
+                    <p id="modal-subtitle" class="text-lg sm:text-xl font-serif-editorial text-zinc-600 dark:text-zinc-400 italic">
+                        Article excerpt or subtitle goes here...
+                    </p>
+                </div>
+
+                <!-- Author Header Info -->
+                <div class="flex items-center justify-between py-4 border-y border-stone-200 dark:border-zinc-800">
+                    <div class="flex items-center space-x-4">
+                        <img id="modal-author-avatar" src="" alt="Author" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h4 id="modal-author-name" class="text-sm font-bold text-zinc-900 dark:text-zinc-100">Author Name</h4>
+                            <p id="modal-author-role" class="text-xs text-zinc-500">Tech Lead & Contributor</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="modal-date" class="text-xs font-mono text-zinc-500">Dec 1, 2026</span>
+                    </div>
+                </div>
+
+                <!-- Hero Image inside modal -->
+                <div class="rounded-xl overflow-hidden aspect-video relative">
+                    <img id="modal-image" src="" alt="Cover" class="w-full h-full object-cover">
+                </div>
+
+                <!-- Essay Body Typography -->
+                <div id="modal-body" class="font-serif-editorial text-lg text-zinc-800 dark:text-zinc-200 leading-relaxed space-y-6 max-w-none">
+                    <!-- Article text appended here -->
+                </div>
+
+                <!-- Interactive Claps & Reactions -->
+                <div class="pt-8 border-t border-stone-200 dark:border-zinc-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button id="clap-btn" onclick="handleClap()" class="flex items-center space-x-2 px-4 py-2 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 hover:scale-105 transition">
+                            <i class="fa-solid fa-hands-clapping text-lg"></i>
+                            <span id="clap-count" class="font-mono text-sm font-bold">124</span>
+                        </button>
+                        <span class="text-xs text-zinc-400">Applaud this essay</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button onclick="shareArticle()" class="p-2.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-amber-500 transition">
+                            <i class="fa-solid fa-share-nodes text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- NEWSLETTER MODAL -->
+    <div id="newsletter-modal" class="fixed inset-0 z-50 bg-zinc-950/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-6 sm:p-8 border border-stone-200 dark:border-zinc-800 relative shadow-2xl">
+            <button onclick="closeNewsletterModal()" class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center space-y-3">
+                <div class="w-12 h-12 bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 rounded-full flex items-center justify-center mx-auto text-xl">
+                    <i class="fa-regular fa-paper-plane"></i>
+                </div>
+                <h3 class="font-serif-editorial text-2xl font-bold text-zinc-900 dark:text-zinc-100">Join Chronicle Sunday Digest</h3>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                    Get access to exclusive deep dives, design systems breakdown, and philosophical tech essays curated weekly.
+                </p>
+                <form onsubmit="handleSubscribe(event)" class="space-y-3 pt-2">
+                    <input type="email" placeholder="you@domain.com" required 
+                        class="w-full bg-stone-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs px-4 py-3 rounded-xl border border-stone-200 dark:border-zinc-700 focus:outline-none focus:border-amber-500">
+                    <button type="submit" class="w-full bg-zinc-900 dark:bg-stone-100 text-white dark:text-zinc-900 text-xs font-bold py-3 rounded-xl hover:opacity-90 transition">
+                        Subscribe Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="mt-20 border-t border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-900/60 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-7 h-7 rounded-full bg-zinc-900 dark:bg-stone-100 text-white dark:text-zinc-900 flex items-center justify-center font-serif text-sm font-bold">C</div>
+                        <span class="font-serif-editorial text-xl font-bold">Chronicle</span>
+                    </div>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                        A modern publication platform devoted to thoughtful perspectives on design, technology, philosophy, and future culture.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-200 mb-3">Categories</h4>
+                    <ul class="space-y-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        <li><a href="#" onclick="filterByCategory('Technology')" class="hover:text-amber-500 transition">Technology</a></li>
+                        <li><a href="#" onclick="filterByCategory('Design Systems')" class="hover:text-amber-500 transition">Design Systems</a></li>
+                        <li><a href="#" onclick="filterByCategory('Philosophy')" class="hover:text-amber-500 transition">Philosophy</a></li>
+                        <li><a href="#" onclick="filterByCategory('Culture')" class="hover:text-amber-500 transition">Culture</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-200 mb-3">Resources</h4>
+                    <ul class="space-y-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        <li><a href="#" class="hover:text-amber-500 transition">Editorial Guidelines</a></li>
+                        <li><a href="#" class="hover:text-amber-500 transition">Typography Specs</a></li>
+                        <li><a href="#" class="hover:text-amber-500 transition">RSS Feed</a></li>
+                        <li><a href="#" class="hover:text-amber-500 transition">Author Network</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-200 mb-3">Membership</h4>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">Support independent writers and unlock unlimited access to deep-dive essays.</p>
+                    <button onclick="openNewsletterModal()" class="px-4 py-2 bg-stone-200 dark:bg-zinc-800 hover:bg-amber-500 hover:text-zinc-950 text-xs font-semibold rounded-lg transition">Become a Member</button>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-stone-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500">
+                <p>&copy; 2026 Chronicle Editorial Network. Built for thoughtful readers.</p>
+                <div class="flex space-x-6 mt-4 sm:mt-0">
+                    <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Privacy Policy</a>
+                    <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Terms of Service</a>
+                    <a href="#" class="hover:text-zinc-900 dark:hover:text-white">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Article Data Source
+        const articlesData = [
+            {
+                id: 1,
+                title: "AI & Spatial Architecture: How Generative Intelligence Redefines Urban Planning",
+                subtitle: "The blend of neural site-analysis, computational ergonomics, and sustainable timber skyscrapers.",
+                category: "Technology",
+                readingTime: "7 min read",
+                date: "Dec 1, 2026",
+                views: "14.2k",
+                claps: 342,
+                tags: ["AI", "Architecture", "Future"],
+                featured: true,
+                image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+                author: {
+                    name: "Elena Rostova",
+                    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+                    role: "Urban Technologist & Author"
+                },
+                content: `
+                    <p class="first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:text-amber-500">
+                        Urban planning has historically been a slow, multi-decade dialogue between municipal engineers, architects, and civic regulators. However, the integration of generative spatial intelligence has compressed concept-to-validation cycles from years into minutes.
+                    </p>
+                    <h3 class="text-2xl font-bold font-serif-editorial mt-6 mb-3 text-zinc-900 dark:text-zinc-100">The Algorithmic Environment</h3>
+                    <p>
+                        By analyzing real-time microclimate sensors, foot-traffic thermal metrics, and solar vectors, neural networks can now generate structural blueprints that optimize natural airflow while cutting HVAC energy consumption by up to 40%.
+                    </p>
+                    <blockquote class="my-6 pl-4 border-l-4 border-amber-500 italic text-xl font-serif-editorial text-zinc-700 dark:text-zinc-300">
+                        "We are no longer designing static structures; we are planting responsive architectural organisms."
+                    </blockquote>
+                    <p>
+                        Mass timber constructions combined with dynamic modular interiors represent the next step forward. As cities become denser, flexibility rather than permanence becomes the paramount design metric.
+                    </p>
+                `
+            },
+            {
+                id: 2,
+                title: "The Renaissance of Brutalist Typography in Modern Web Systems",
+                subtitle: "Why high-contrast monospace and oversized serif headers are reclaiming digital screens.",
+                category: "Design Systems",
+                readingTime: "4 min read",
+                date: "Nov 28, 2026",
+                views: "8.9k",
+                claps: 215,
+                tags: ["Typography", "Design", "CSS"],
+                featured: false,
+                image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80",
+                author: {
+                    name: "Marcus Vance",
+                    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+                    role: "Design System Lead"
+                },
+                content: `
+                    <p>
+                        After a decade dominated by hyper-homogenized sans-serif interfaces, editorial websites are turning back to bold typographic hierarchy. Brutalist typography brings raw emotion and distinct character back to digital publications.
+                    </p>
+                    <h3 class="text-2xl font-bold font-serif-editorial mt-6 mb-3 text-zinc-900 dark:text-zinc-100">Visual Depth & Contrast</h3>
+                    <p>
+                        By combining editorial serifs like Newsreader with sharp JetBrains Mono accents, interfaces gain a editorial prestige reminiscent of early 20th-century print journalism.
+                    </p>
+                `
+            },
+            {
+                id: 3,
+                title: "Digital Solitude: Finding Silence in an Hyper-Connected Era",
+                subtitle: "An inquiry into intentional disconnection, focus rituals, and cognitive recovery.",
+                category: "Philosophy",
+                readingTime: "9 min read",
+                date: "Nov 25, 2026",
+                views: "19.5k",
+                claps: 512,
+                tags: ["Philosophy", "Mindfulness", "Culture"],
+                featured: false,
+                image: "https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80",
+                author: {
+                    name: "Sienna Miller",
+                    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
+                    role: "Cultural Essayist"
+                },
+                content: `
+                    <p>
+                        In a world driven by push notifications and algorithmic feed optimization, quiet contemplation is no longer a natural state—it must be deliberately engineered.
+                    </p>
+                    <p class="mt-4">
+                        True cognitive recovery requires environments that respect human attention limits rather than monetizing every fraction of eye gaze.
+                    </p>
+                `
+            },
+            {
+                id: 4,
+                title: "Quantum Computing and the Impending Cryptographic Pivot",
+                subtitle: "Preparing Web infrastructure for post-quantum security algorithms.",
+                category: "Technology",
+                readingTime: "6 min read",
+                date: "Nov 22, 2026",
+                views: "11.1k",
+                claps: 180,
+                tags: ["Security", "AI", "Technology"],
+                featured: false,
+                image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=80",
+                author: {
+                    name: "Dr. Aris Thorne",
+                    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+                    role: "Quantum Researcher"
+                },
+                content: `
+                    <p>
+                        As quantum supremacy milestones continue to fall, traditional RSA encryption methods face obsolescence. Engineers are rapidly migrating core security layers to lattice-based cryptography.
+                    </p>
+                `
+            },
+            {
+                id: 5,
+                title: "The Architecture of Sustainable Coffee Culture",
+                subtitle: "How regenerative agriculture and local micro-roasters are redefining morning rituals.",
+                category: "Culture",
+                readingTime: "5 min read",
+                date: "Nov 19, 2026",
+                views: "6.4k",
+                claps: 140,
+                tags: ["Culture", "Future"],
+                featured: false,
+                image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80",
+                author: {
+                    name: "Marcus Vance",
+                    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+                    role: "Design System Lead"
+                },
+                content: `
+                    <p>
+                        From direct-trade bean sourcing to closed-loop compost systems, the modern coffee movement is moving beyond aesthetics toward environmental accountability.
+                    </p>
+                `
+            }
+        ];
+
+        // Unique Categories and Tags Extraction
+        const categories = ["All", "Technology", "Design Systems", "Philosophy", "Culture"];
+        const allTags = ["AI", "Architecture", "Typography", "Design", "CSS", "Philosophy", "Mindfulness", "Culture", "Security", "Future"];
+
+        // Application State
+        let activeCategory = "All";
+        let activeTag = null;
+        let searchQuery = "";
+        let bookmarkedIds = JSON.parse(localStorage.getItem('chronicle_bookmarks') || '[]');
+        let currentModalArticleId = null;
+
+        // Initialize App on DOM Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderCategories();
+            renderTags();
+            renderHero();
+            renderArticles();
+            renderStaffPicks();
+            renderAuthors();
+            updateBookmarkBadge();
+
+            // Search input listener
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderArticles();
+            });
+        });
+
+        // --- Theme Handler ---
+        function initTheme() {
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                themeIcon.className = 'fa-solid fa-sun text-lg text-amber-400';
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIcon.className = 'fa-solid fa-moon text-lg';
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.theme = 'light';
+                    themeIcon.className = 'fa-solid fa-moon text-lg';
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.theme = 'dark';
+                    themeIcon.className = 'fa-solid fa-sun text-lg text-amber-400';
+                }
+            });
+        }
+
+        // --- Render Category Pills ---
+        function renderCategories() {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat && !activeTag;
+                return `
+                    <button onclick="filterByCategory('${cat}')" 
+                        class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                            isActive 
+                            ? 'bg-zinc-900 text-white dark:bg-stone-100 dark:text-zinc-900 shadow-sm' 
+                            : 'bg-stone-200/60 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-stone-300 dark:hover:bg-zinc-700'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // --- Render Tag Cloud ---
+        function renderTags() {
+            const container = document.getElementById('tags-cloud');
+            container.innerHTML = allTags.map(tag => {
+                const isActive = activeTag === tag;
+                return `
+                    <button onclick="filterByTag('${tag}')" 
+                        class="px-3 py-1 rounded-lg text-xs font-mono transition-all ${
+                            isActive 
+                            ? 'bg-amber-500 text-zinc-950 font-bold' 
+                            : 'bg-stone-200/80 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                        }">
+                        #${tag}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // --- Filter Handlers ---
+        function filterByCategory(cat) {
+            activeCategory = cat;
+            activeTag = null;
+            document.getElementById('active-filter-label').innerText = `Filter: ${cat}`;
+            renderCategories();
+            renderTags();
+            renderArticles();
+        }
+
+        function filterByTag(tag) {
+            if (activeTag === tag) {
+                activeTag = null; // Toggle off
+                document.getElementById('active-filter-label').innerText = `Filter: ${activeCategory}`;
+            } else {
+                activeTag = tag;
+                document.getElementById('active-filter-label').innerText = `Tag: #${tag}`;
+            }
+            renderCategories();
+            renderTags();
+            renderArticles();
+        }
+
+        function resetFilters() {
+            activeCategory = "All";
+            activeTag = null;
+            searchQuery = "";
+            document.getElementById('search-input').value = "";
+            document.getElementById('active-filter-label').innerText = "Filter: All Topics";
+            renderCategories();
+            renderTags();
+            renderArticles();
+        }
+
+        // --- Render Featured Top Story Banner ---
+        function renderHero() {
+            const featured = articlesData.find(a => a.featured) || articlesData[0];
+            const isSaved = bookmarkedIds.includes(featured.id);
+
+            const heroContainer = document.getElementById('hero-feature');
+            heroContainer.innerHTML = `
+                <div class="group relative rounded-3xl overflow-hidden bg-zinc-900 text-white shadow-2xl border border-zinc-800 grid grid-cols-1 lg:grid-cols-12 min-h-[420px]">
+                    
+                    <!-- Hero Image Side (7 Cols) -->
+                    <div class="lg:col-span-7 relative overflow-hidden min-h-[260px] lg:min-h-full">
+                        <img src="${featured.image}" alt="${featured.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-zinc-950"></div>
+                        <span class="absolute top-4 left-4 bg-amber-500 text-zinc-950 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow">
+                            Top Essay
+                        </span>
+                    </div>
+
+                    <!-- Hero Content Side (5 Cols) -->
+                    <div class="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between z-10 bg-zinc-950/90 lg:bg-transparent">
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3 text-xs text-amber-400 font-mono">
+                                <span>${featured.category}</span>
+                                <span>•</span>
+                                <span>${featured.readingTime}</span>
+                            </div>
+                            <h1 onclick="openArticleModal(${featured.id})" class="font-serif-editorial text-2xl sm:text-4xl font-extrabold text-stone-100 hover:text-amber-400 transition cursor-pointer leading-tight">
+                                ${featured.title}
+                            </h1>
+                            <p class="text-sm text-zinc-400 font-serif-editorial line-clamp-3 leading-relaxed">
+                                ${featured.subtitle}
+                            </p>
+                        </div>
+
+                        <!-- Hero Author & Actions Footer -->
+                        <div class="pt-6 mt-6 border-t border-zinc-800/80 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <img src="${featured.author.avatar}" alt="${featured.author.name}" class="w-10 h-10 rounded-full object-cover ring-2 ring-amber-500/50">
+                                <div>
+                                    <h4 class="text-xs font-bold text-stone-200">${featured.author.name}</h4>
+                                    <p class="text-[10px] text-zinc-500 font-mono">${featured.date}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="toggleBookmark(${featured.id}, event)" class="p-2 text-zinc-400 hover:text-amber-400 transition" title="Save essay">
+                                    <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark text-base"></i>
+                                </button>
+                                <button onclick="openArticleModal(${featured.id})" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs rounded-full transition">
+                                    Read Story
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Render Main Feed Articles Grid ---
+        function renderArticles() {
+            const container = document.getElementById('articles-container');
+            const emptyState = document.getElementById('empty-state');
+            const sortVal = document.getElementById('sort-select').value;
+
+            // Filter logic
+            let filtered = articlesData.filter(item => {
+                const matchesCategory = (activeCategory === "All") || (item.category === activeCategory);
+                const matchesTag = !activeTag || item.tags.includes(activeTag);
+                const matchesSearch = !searchQuery || 
+                    item.title.toLowerCase().includes(searchQuery) || 
+                    item.subtitle.toLowerCase().includes(searchQuery) ||
+                    item.author.name.toLowerCase().includes(searchQuery);
+
+                return matchesCategory && matchesTag && matchesSearch;
+            });
+
+            // Sorting logic
+            if (sortVal === 'popular') {
+                filtered.sort((a, b) => b.claps - a.claps);
+            } else if (sortVal === 'readingTime') {
+                filtered.sort((a, b) => parseInt(a.readingTime) - parseInt(b.readingTime));
+            } else {
+                filtered.sort((a, b) => b.id - a.id);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            container.innerHTML = filtered.map(article => {
+                const isBookmarked = bookmarkedIds.includes(article.id);
+                return `
+                    <article class="group bg-white dark:bg-zinc-900/60 rounded-2xl p-5 border border-stone-200 dark:border-zinc-800/80 hover:shadow-xl dark:hover:border-zinc-700 transition-all flex flex-col justify-between">
+                        <div>
+                            <!-- Card Image Header -->
+                            <div class="relative aspect-video rounded-xl overflow-hidden mb-4 bg-stone-100 dark:bg-zinc-800">
+                                <img src="${article.image}" alt="${article.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <span class="absolute top-3 left-3 bg-stone-900/80 backdrop-blur-md text-amber-400 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-zinc-700">
+                                    ${article.category}
+                                </span>
+                            </div>
+
+                            <!-- Meta Info & Tags -->
+                            <div class="flex items-center justify-between text-[11px] text-zinc-500 font-mono mb-2">
+                                <span>${article.readingTime}</span>
+                                <span><i class="fa-solid fa-fire text-amber-500 mr-1"></i>${article.claps} claps</span>
+                            </div>
+
+                            <!-- Title & Subtitle -->
+                            <h3 onclick="openArticleModal(${article.id})" class="font-serif-editorial text-xl font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition cursor-pointer mb-2 leading-snug">
+                                ${article.title}
+                            </h3>
+                            <p class="text-xs text-zinc-600 dark:text-zinc-400 font-serif-editorial clamp-2 mb-4 leading-relaxed">
+                                ${article.subtitle}
+                            </p>
+
+                            <!-- Article Tags -->
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                ${article.tags.map(t => `
+                                    <span onclick="filterByTag('${t}')" class="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-amber-500 cursor-pointer">
+                                        #${t}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Card Author & Bookmark Footer -->
+                        <div class="pt-4 border-t border-stone-100 dark:border-zinc-800/60 flex items-center justify-between mt-auto">
+                            <div class="flex items-center space-x-2.5">
+                                <img src="${article.author.avatar}" alt="${article.author.name}" class="w-7 h-7 rounded-full object-cover">
+                                <div class="leading-none">
+                                    <p class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">${article.author.name}</p>
+                                    <span class="text-[10px] text-zinc-400 font-mono">${article.date}</span>
+                                </div>
+                            </div>
+
+                            <button onclick="toggleBookmark(${article.id}, event)" class="text-zinc-400 hover:text-amber-500 transition p-1">
+                                <i class="${isBookmarked ? 'fa-solid text-amber-500' : 'fa-regular'} fa-bookmark text-sm"></i>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // --- Render Sidebar Staff Picks ---
+        function renderStaffPicks() {
+            const container = document.getElementById('staff-picks-container');
+            const picks = articlesData.slice(0, 3);
+
+            container.innerHTML = picks.map((item, index) => `
+                <div onclick="openArticleModal(${item.id})" class="group cursor-pointer flex space-x-3 items-start pb-3 border-b border-stone-200/60 dark:border-zinc-800/60 last:border-0 last:pb-0">
+                    <span class="font-mono font-bold text-xl text-stone-300 dark:text-zinc-700 group-hover:text-amber-500 transition">0${index + 1}</span>
+                    <div class="space-y-1">
+                        <div class="flex items-center space-x-2 text-[10px] text-zinc-500">
+                            <img src="${item.author.avatar}" class="w-4 h-4 rounded-full object-cover">
+                            <span class="font-medium text-zinc-700 dark:text-zinc-300">${item.author.name}</span>
+                        </div>
+                        <h4 class="font-serif-editorial text-xs font-bold text-zinc-800 dark:text-zinc-200 group-hover:text-amber-500 transition leading-snug">
+                            ${item.title}
+                        </h4>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Render Writers / Authors Sidebar ---
+        function renderAuthors() {
+            const container = document.getElementById('authors-container');
+            const authorsMap = {};
+
+            articlesData.forEach(a => {
+                if (!authorsMap[a.author.name]) {
+                    authorsMap[a.author.name] = a.author;
+                }
+            });
+
+            container.innerHTML = Object.values(authorsMap).map(author => `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <img src="${author.avatar}" class="w-9 h-9 rounded-full object-cover">
+                        <div>
+                            <h4 class="text-xs font-bold text-zinc-800 dark:text-zinc-200">${author.name}</h4>
+                            <p class="text-[10px] text-zinc-500">${author.role}</p>
+                        </div>
+                    </div>
+                    <button class="px-3 py-1 rounded-full text-[10px] font-semibold border border-stone-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-900 hover:text-white dark:hover:bg-white dark:hover:text-zinc-900 transition">
+                        Follow
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // --- Bookmarking Logic ---
+        function toggleBookmark(articleId, event) {
+            if (event) event.stopPropagation();
+            
+            const index = bookmarkedIds.indexOf(articleId);
+            if (index > -1) {
+                bookmarkedIds.splice(index, 1);
+            } else {
+                bookmarkedIds.push(articleId);
+            }
+
+            localStorage.setItem('chronicle_bookmarks', JSON.stringify(bookmarkedIds));
+            updateBookmarkBadge();
+            renderArticles();
+            renderHero();
+
+            if (currentModalArticleId === articleId) {
+                updateModalBookmarkButton();
+            }
+        }
+
+        function updateBookmarkBadge() {
+            const badge = document.getElementById('bookmark-count');
+            if (bookmarkedIds.length > 0) {
+                badge.innerText = bookmarkedIds.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // --- Article Reader Modal ---
+        function openArticleModal(articleId) {
+            const article = articlesData.find(a => a.id === articleId);
+            if (!article) return;
+
+            currentModalArticleId = articleId;
+
+            document.getElementById('modal-category').innerText = article.category;
+            document.getElementById('modal-reading-time').innerText = article.readingTime;
+            document.getElementById('modal-title').innerText = article.title;
+            document.getElementById('modal-subtitle').innerText = article.subtitle;
+            document.getElementById('modal-author-avatar').src = article.author.avatar;
+            document.getElementById('modal-author-name').innerText = article.author.name;
+            document.getElementById('modal-author-role').innerText = article.author.role;
+            document.getElementById('modal-date').innerText = article.date;
+            document.getElementById('modal-image').src = article.image;
+            document.getElementById('modal-body').innerHTML = article.content;
+            document.getElementById('clap-count').innerText = article.claps;
+
+            updateModalBookmarkButton();
+
+            document.getElementById('article-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent background scroll
+        }
+
+        function closeArticleModal() {
+            document.getElementById('article-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            currentModalArticleId = null;
+        }
+
+        function updateModalBookmarkButton() {
+            const btn = document.getElementById('modal-bookmark-btn');
+            const isSaved = bookmarkedIds.includes(currentModalArticleId);
+            btn.innerHTML = `<i class="${isSaved ? 'fa-solid text-amber-500' : 'fa-regular'} fa-bookmark text-lg"></i>`;
+        }
+
+        function toggleBookmarkModalArticle() {
+            if (currentModalArticleId) {
+                toggleBookmark(currentModalArticleId, null);
+            }
+        }
+
+        function handleClap() {
+            if (!currentModalArticleId) return;
+            const article = articlesData.find(a => a.id === currentModalArticleId);
+            if (article) {
+                article.claps += 1;
+                document.getElementById('clap-count').innerText = article.claps;
+                renderArticles(); // refresh count in background cards
+            }
+        }
+
+        function shareArticle() {
+            const dummyUrl = window.location.href;
+            const tempInput = document.createElement('input');
+            document.body.appendChild(tempInput);
+            tempInput.value = dummyUrl;
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast("Article link copied to clipboard!");
+        }
+
+        // --- Newsletter Modal Handlers ---
+        function openNewsletterModal() {
+            document.getElementById('newsletter-modal').classList.remove('hidden');
+        }
+
+        function closeNewsletterModal() {
+            document.getElementById('newsletter-modal').classList.add('hidden');
+        }
+
+        function handleSubscribe(e) {
+            e.preventDefault();
+            closeNewsletterModal();
+            showToast("Thank you for subscribing to Chronicle!");
+        }
+
+        // Custom Minimal Toast Notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-6 right-6 z-50 bg-zinc-900 text-white text-xs px-4 py-3 rounded-xl shadow-2xl border border-zinc-700 flex items-center space-x-2 transition-all transform translate-y-4 opacity-0';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-amber-400"></i> <span>${message}</span>`;
+            
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
